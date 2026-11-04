@@ -22,7 +22,7 @@ Browser (UI)  ──►  Node/Express (frontend, serves UI + proxies /api, /ws)
 
 ```
 autopen/
-├── .env.example          # copy to .env and add your API key + scope
+├── .env          # add your API key + scope
 ├── backend/              # FastAPI: Claude ↔ HexStrike loop, scope, WebSocket
 │   ├── app/
 │   │   ├── main.py          # endpoints + /ws live output
@@ -43,7 +43,7 @@ autopen/
 ### 0. Configure
 ```bash
 cd autopen
-cp .env.example .env
+touch .env
 #  edit .env  →  set ANTHROPIC_API_KEY, ALLOWED_SCOPE, and SIMULATE
 ```
 `SIMULATE=true` (the default) lets you click through the **entire UI with no API
