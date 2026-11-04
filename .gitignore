@@ -1,0 +1,14 @@
+.env
+CLAUDE. md
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+npm-debug.log*
+
+# editor/OS cruft
+.DS_Store
+*.swp

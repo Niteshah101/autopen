@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoPen — AI-assisted penetration testing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <span>Auto<b>Pen</b></span>
+      <span class="sub">ai-assisted&nbsp;pentest</span>
+    </div>
+    <div class="spacer"></div>
+    <span id="modeBadge" class="pill-mode" style="display:none"></span>
+    <span id="simBadge" class="badge warn" style="display:none">demo mode</span>
+    <button class="ghost-btn" id="backBtn" style="display:none">&larr; change mode</button>
+  </header>
+
+  <!-- ============ MODE PICKER ============ -->
+  <section id="picker">
+    <div class="lead">// select engagement type</div>
+    <div id="modes" class="modes"></div>
+    <p class="scopeline">Authorized scope: <span id="scopeText">loading…</span></p>
+  </section>
+
+  <!-- ============ CONSOLE ============ -->
+  <section id="console" style="display:none">
+
+    <!-- command bar -->
+    <div class="cmdbar">
+      <span class="mode-pill" id="modePill">mode</span>
+      <input id="target" type="text" placeholder="10.10.14.7  (authorized lab target)" autocomplete="off" value="southeastern-example.edu">
+      <button class="run" id="runBtn">Run</button>
+      <span class="badge idle" id="scope">no target</span>
+    </div>
+
+    <!-- control strip: manual vs autonomous + pause -->
+    <div class="controlbar">
+      <div class="seg" id="driveSeg" role="tablist" aria-label="drive mode">
+        <button class="seg-btn active" id="segManual" data-drive="manual">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Step-by-step
+        </button>
+        <button class="seg-btn" id="segAuto" data-drive="auto">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          Autonomous
+        </button>
+      </div>
+      <span class="drive-note" id="driveNote">You approve every step before it runs.</span>
+      <div class="spacer"></div>
+      <button class="pausebtn" id="pauseBtn" style="display:none">
+        <svg viewBox="0 0 24 24" id="pauseIcon"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <span id="pauseLabel">Pause</span>
+      </button>
+      <button class="retrybtn" id="retryBtn" style="display:none" title="Terminate (if running) and run this engagement again">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        Retry
+      </button>
+      <button class="termbtn" id="terminateBtn" style="display:none" title="Stop this engagement now">
+        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+        Terminate
+      </button>
+    </div>
+
+    <!-- mission HUD -->
+    <div class="hud" id="hud">
+      <div class="stat"><span class="k">target</span><span class="v mono" id="hTarget">—</span></div>
+      <div class="stat"><span class="k">elapsed</span><span class="v mono" id="hElapsed">00:00</span></div>
+      <div class="stat"><span class="k">steps run</span><span class="v" id="hSteps">0</span></div>
+      <div class="stat"><span class="k">findings</span><span class="v warnv" id="hFindings">0</span></div>
+      <div class="stat pop"><span class="k">exploits</span><span class="v okv" id="hExploits">0</span></div>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <h4>Phases</h4>
+        <div id="phases"></div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h4>AI decision &mdash; next step</h4>
+          <div id="ai" class="ai s-empty">
+            <div class="tag">idle</div>
+            <div>Enter an in-scope target and press Run.</div>
+          </div>
+        </div>
+
+        <div class="card" id="owaspCard" style="display:none">
+          <h4>OWASP Top 10 &mdash; 2021</h4>
+          <div id="owaspList"></div>
+        </div>
+
+        <div class="card termcard" id="termCard">
+          <div class="cardhead">
+            <h4>Live output &mdash; HexStrike via MCP</h4>
+            <div class="winctrls">
+              <button class="wbtn" id="termMinBtn" data-min title="minimize">–</button>
+              <button class="wbtn" id="termMaxBtn" data-max title="maximize">⤢</button>
+            </div>
+          </div>
+          <div class="term" id="term">$ awaiting target…</div>
+        </div>
+
+        <div class="card" id="reportCard" style="display:none">
+          <h4>AI-generated report</h4>
+          <div class="report" id="report"></div>
+          <button class="act" id="copyReport" style="margin-top:10px">Copy markdown</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="hint">// Backend brokers the loop: Claude proposes → you approve → HexStrike runs → output returns to Claude.</p>
+</div>
+
+<!-- floating exploit shells + toasts -->
+<div id="shellDock"></div>
+<div id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
