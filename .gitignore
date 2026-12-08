@@ -1,0 +1,18 @@
+# Secrets: never commit
+.secret_key.md
+.env
+
+# Scan history (sensitive, local only)
+/history/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/
+
+# Local Claude Code instructions
+CLAUDE.md
